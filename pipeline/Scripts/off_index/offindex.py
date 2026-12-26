@@ -4,6 +4,7 @@
 Standard library only. The SQL and the ranking are written so that they can be ported 1:1 to Swift
 (SQLite with FTS5 ships with iOS); nothing here depends on Python-specific SQLite features.
 """
+import html
 import math
 import re
 import sqlite3
@@ -43,6 +44,74 @@ def canonical_barcode(code):
         return None
     value = int(code)
     return value if value > 0 else None
+
+
+# ---------------------------------------------------------------- what is printed on the pack
+
+_PRICE = r"\d+[.,]\d\d ?€"
+
+
+def _text(value):
+    """One line without markup; some records hold it twice ("Lay&amp;#039;s")."""
+    return " ".join(html.unescape(html.unescape(str(value or ""))).split())
+
+
+def printed_name(text, code):
+    """(the name, further words about the product). Some records hold a line of a shop instead of the name: "Bahlsen Kipferl
+    4017100376108 Haselnuss-Mürbegebäck mit Vanillegeschmack", "Cantuccini 300g 1.69€ 1kg 5.63€". The name stands in front of the
+    product's own barcode or the first price. Empty when there is nothing else."""
+    text, own = _text(text), rf"(?<!\d)0*{code}(?!\d)"
+    found = re.search(f"{own}|{_PRICE}", text)
+    if not found:
+        return text, ""
+    front, rest = (" ".join(re.sub(f"{own}|{_PRICE}|\\b(?:GTIN|EAN)\\b", " ", t).split()).strip(" -–,:;|/(")
+                   for t in (text[:found.start()], text[found.end():]))
+    if sum(c.isalpha() for c in front) < 3:
+        return f"{front} {rest}".strip(), ""
+    return front, "" if "€" in found[0] else rest
+
+
+# "GmbH & Co. KG", "S.A.", "SA/NV", "Ltd" at the end of a name.
+_COMPANY = re.compile(r"[\s,]\(?(?:(?:gmbh|ag)(?: ?& ?co\.?)?(?: ?(?:kg|ohg|kgaa))?|(?:& ?)?co\.? ?(?:kg|ohg)|kgaa|kg|ohg|ag|se|s\. ?a\.|sa(?:/nv)?|nv(?:/sa)?|n\.v\."
+                      r"|b\.?v\.?|s\.? ?p\.? ?a\.?|s\.?r\.?l\.?|s\.?a\.?s\.?|s\.?a\.?r\.?l\.?|s\.?a\.?u\.?|s\.?l\.?u?\.?|ltd\.?|limited(?: liability company)?"
+                      r"|inc\.?|corp\.?|llc|plc|a/s|ab|oy|as|sp\.? ?z ?o\.? ?o\.?|spółka z ograniczoną odpowiedzialnością)\)?\.?$", re.I)
+# What companies put behind the brand: "Danone Belux nv", "Ferrero Technical Services Srl".
+_DIVISION = {"aliment", "austria", "belgie", "belgium", "belux", "co", "commerciale", "company", "danmark", "deutschland", "emea", "espana",
+             "europe", "food", "foods", "france", "germany", "global", "group", "handels", "holding", "iberica", "international", "italia",
+             "nederland", "netherlands", "norge", "osterreich", "polska", "portugal", "principal", "produits", "produktions", "schweiz",
+             "services", "spain", "suisse", "sverige", "switzerland", "technical", "trading", "uk", "vertrieb", "vertriebs"}
+_NOT_A_BRAND = re.compile(rf"{_PRICE}|\d ?(?:g|kg|ml|l|kcal)\b|^(?:gmbh|limited|ltd\.?|(?:\w\.){{2,}}\w?)$", re.I)
+
+
+def printed_brand(text, name):
+    """The brands as somebody would say them, separated by commas: no legal forms ("COCA-COLA SERVICES SA/NV"), no brand twice in
+    capitals, the owner of a brand behind it ("Barilla G. e R. Fratelli SpA" is none any more beside "Barilla") unless the product
+    is called so, and no ingredients or advertising."""
+    parts = [part for part in (" ".join(p.split()) for p in _text(text).split(",")) if part]
+    said = f" {fold(name)} "
+
+    def is_said(part):
+        return bool(fold(part)) and f" {fold(part)} " in said
+    if len(parts) > 8:                       # a list of ingredients: what the name says as well is the brand
+        parts = [part for part in parts if is_said(part)] or parts[:1]
+    brands, owners = {}, {}
+    for part in parts:
+        if len(part) > 60:                   # "The Jordans & Ryvita Company Limited - A Division of …"
+            part = re.split(r" [-–] ", part)[0]
+        if len(part) > 60 or _NOT_A_BRAND.search(part):
+            continue
+        words = _COMPANY.sub("", part).split()               # "Spa" alone is a water
+        is_owner = len(words) < len(part.split())
+        while is_owner and len(words) > 1 and fold(words[-1]) in _DIVISION:
+            words.pop()
+        part = " ".join(words).strip(" -–&")
+        if not part:
+            continue
+        group, key = owners if is_owner and not is_said(part) else brands, fold(part) or part
+        if key not in group or group[key].isupper() and not part.isupper():
+            group[key] = part
+    known = [set(key.split()) for key in brands]
+    return ", ".join([*brands.values(), *(part for key, part in owners.items() if not any(words <= set(key.split()) for words in known))])
 
 
 # ---------------------------------------------------------------- validation (port of the Swift rules)
@@ -233,8 +302,8 @@ def evaluate(product):
     if product.get("obsolete"):
         return "obsolete"
     german = (product.get("product_name_de") or "").strip()
-    name = german or (product.get("product_name") or "").strip()
-    if not name:
+    name, described = printed_name(german or product.get("product_name"), code)
+    if not any(c.isalnum() for c in name):
         return "missing_name"
     core = core_values(product)
     if isinstance(core, str):
@@ -279,7 +348,7 @@ def evaluate(product):
                 unit, confirmed = (GRAM if resolved == units.GRAM else MILLILITER), True
             elif isinstance(reference, str):
                 return reference
-    brand = ", ".join(part.strip() for part in str(product.get("brands") or "").split(",") if part.strip())
+    brand = printed_brand(product.get("brands"), name)
     alternatives = [product.get(k) for k in ("product_name", "generic_name_de", "abbreviated_product_name_de")]
     if product.get("lc") == "de":
         alternatives.extend(product.get(k) for k in ("generic_name", "abbreviated_product_name"))
@@ -293,8 +362,8 @@ def evaluate(product):
     elif unit == GRAM and per_piece(product, kcal, usable_fibre):
         return "values_per_piece"
     return {
-        "code": code, "name": " ".join(name.split()), "brand": brand,
-        "alt": " ".join(sorted({fold(a) for a in alternatives if a and fold(a) != fold(name)})),
+        "code": code, "name": name, "brand": brand,
+        "alt": " ".join(sorted({fold(t) for t in (described, *(t for a in alternatives for t in printed_name(a, code)))} - {fold(name), ""})),
         # Two decimals: more only come from converting a serving, and the phone and the server must hold the same number.
         "unit": unit, "unit_confirmed": int(confirmed), "unit_rule": rule, "kcal": round(kcal, 2), "protein": round(protein, 2),
         "carbs": round(carbs, 2), "fat": round(fat, 2), "fiber": None if usable_fibre is None else round(usable_fibre, 2),
@@ -336,15 +405,15 @@ def brand_words(brand):
 def same_variant(a, b):
     """Would two products look identical in a result list? Same core name and unit, the same brand family
     (a shared brand word, or the same brand written together) and energy within 4 % (at least 3 kcal).
-    Different package sizes of one drink are the same variant; "Zero" and "Light" are not.
-    A product without a brand is never merged into a branded one."""
+    Different package sizes of one drink are the same variant; "Zero" and "Light" are not. `a` is shown: a product without
+    a brand says less than it, but never stands for one with a brand."""
     if a["unit"] != b["unit"] or a["core"] != b["core"]:
         return False
     if abs(a["kcal"] - b["kcal"]) > max(3.0, 0.04 * max(a["kcal"], b["kcal"])):
         return False
     words_a, words_b = brand_words(a["brand"]), brand_words(b["brand"])
     if not words_a or not words_b:
-        return not words_a and not words_b
+        return not words_b
     return bool(words_a & words_b) or "".join(sorted(words_a)) == "".join(sorted(words_b)) \
         or fold(a["brand"]).replace(" ", "") == fold(b["brand"]).replace(" ", "")
 
@@ -467,7 +536,6 @@ class Index:
             " WHERE search MATCH ?) m ON m.id = p.code"
             " ORDER BY m.score - 0.6 * min(p.scans, 200) / 200.0 LIMIT ?", (expression, CANDIDATES)).fetchall()
         accepted = [set([t] + alternatives.get(t, [])) for t in tokens]
-        phrase = " ".join(tokens)
         scored = []
         for raw in rows:
             row = self._row(raw)
@@ -475,7 +543,7 @@ class Index:
             brand = fold(row["brand"])
             name_words, both = name.split(), (name + " " + brand).split()
             row["core"] = core_name(row["name"], row["brand"])
-            tier = self._tier(phrase, accepted, name, name_words, both, row["core"])
+            tier = self._tier(accepted, name_words, both, row["core"])
             weaker_identity = not row["quantity"] and row["unit"] == GRAM and tier != 0
             scored.append((2 if tier == 4 else int(weaker_identity), tier,
                            1 - row["german_name"], not row["brand"], 1 - row["unit_confirmed"], -row["scans"], len(name),
@@ -494,7 +562,7 @@ class Index:
         return total, results
 
     @staticmethod
-    def _tier(phrase, accepted, name, name_words, both, core):
+    def _tier(accepted, name_words, both, core):
         def covered(words, whole):
             joined = "".join(words)
             for i, options in enumerate(accepted):
@@ -506,7 +574,9 @@ class Index:
             return True
         def exact(words):
             return len(words) == len(accepted) and all(w in options for w, options in zip(words, accepted))
-        if exact(name_words) or exact(core.split()) or name.replace(" ", "") == phrase.replace(" ", ""):
+        def consists(rest, accepted):       # the same words, spaced differently
+            return not rest if not accepted else any(rest.startswith(o) and consists(rest[len(o):], accepted[1:]) for o in accepted[0])
+        if exact(name_words) or exact(core.split()) or consists("".join(name_words), accepted):
             return 0            # exact product name
         if covered(name_words, whole=True):
             return 1            # name with additional words

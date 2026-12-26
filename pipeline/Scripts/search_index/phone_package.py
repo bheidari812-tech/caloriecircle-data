@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Step 3a: the product database on the phone, for Germany, Austria and Switzerland.
 
-Usage:  python3 -I Scripts/search_index/phone_package.py <staged.sqlite> <OFFProducts.sqlite> --version <yyyymmddnn>
+Usage:  python3 -I Scripts/search_index/phone_package.py <staged.sqlite> <OFFProducts.sqlite> --version <yyyymmddnn> --date <export date>
                                                          --date <export date, e.g. 2026-12-26T05:00:00Z>
 
 Everything listed or scanned in one of the three countries, plus the sports brands sold online (`stage.region`). The rest of
