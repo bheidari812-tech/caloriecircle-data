@@ -294,6 +294,23 @@ def per_piece(product, kcal, fibre):
     return (fibre or 0) < 20 and any(kcal < _LEAST_ENERGY.get(c, 0) for c in categories) and _NOT_DRY.isdisjoint(categories)
 
 
+# What Open Food Facts itself has marked as no food: cosmetics, pet food, tobacco, records of tests.
+_NO_FOOD = {"en:non-food-products", "en:open-beauty-facts", "en:open-pet-food-facts", "en:open-products-facts"}
+# Kinds of food that always have energy, and those that really have none, whatever else a record says about them.
+_ALWAYS_ENERGY = {"en:alcoholic-beverages", "en:beers", "en:cereals-and-potatoes", "en:dairies", "en:eggs", "en:fats", "en:fishes",
+                  "en:fruits", "en:honeys", "en:juices-and-nectars", "en:legumes", "en:meals", "en:meat-alternatives", "en:meats",
+                  "en:nuts", "en:seeds", "en:vegetables", "en:wines"}
+_NO_ENERGY = {"en:waters", "en:salts", "en:sweeteners"}
+
+
+def nothing_entered(product):
+    """All values are 0: right for water and salt, a gap in the record for beer and minced meat. Of 33,800 such records in the
+    export of 2026-12-26 this finds 935; of the 3,733 sold in the three countries 76, all of them looked at."""
+    categories = set(product.get("categories") or ())
+    return categories.isdisjoint(_NO_ENERGY) and (not categories.isdisjoint(_ALWAYS_ENERGY) or any(
+        "energy-value" in tag and "-serving-" not in tag for tag in product.get("data_quality_errors_tags") or []))
+
+
 def evaluate(product):
     """A row for the index, or the name of the first rule the product fails (rules in a fixed order)."""
     code = canonical_barcode(product.get("code"))
@@ -301,6 +318,8 @@ def evaluate(product):
         return "invalid_barcode"
     if product.get("obsolete"):
         return "obsolete"
+    if not _NO_FOOD.isdisjoint(product.get("categories") or ()):
+        return "not_food"
     german = (product.get("product_name_de") or "").strip()
     name, described = printed_name(german or product.get("product_name"), code)
     if not any(c.isalnum() for c in name):
@@ -309,8 +328,12 @@ def evaluate(product):
     if isinstance(core, str):
         return core
     kcal, protein, carbs, fat, fibre, declared = core
-    if not (0 <= kcal <= 1000) or not all(0 <= v <= 100 for v in (protein, carbs, fat)) or protein + carbs + fat > 102:
+    # The sum as it is stored: the app refuses a whole package for one product above it.
+    if not (0 <= kcal <= 1000) or not all(0 <= v <= 100 for v in (protein, carbs, fat)) \
+            or round(protein, 2) + round(carbs, 2) + round(fat, 2) > 102:
         return "implausible_nutrients"
+    if not (kcal or protein or carbs or fat) and nothing_entered(product):
+        return "nothing_entered"
     usable_fibre = fibre if fibre is not None and 0 <= fibre <= 100 else None
     expected = 4 * protein + 4 * carbs + 9 * fat + 2 * (usable_fibre or 0)
     if kcal > expected * 1.5 + 50 or kcal < expected * 0.5 - 50:

@@ -25,6 +25,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "off_index"))
 import extract  # noqa: E402
 
 BLOCK = 1 << 24
+MOST_UNREADABLE = 0.001     # of all records; above it the export has changed and somebody has to look
 MORE_NAMES = ("product_name_fr", "product_name_it", "product_name_en")
 SCANNED = re.compile(r"^top-(\d+|country)-(de|at|ch)-scans-(\d{4})$")
 
@@ -64,11 +65,11 @@ def worker(target):
                 stats["lines"] += 1
                 stats["unpacked_bytes"] += len(line) + 1
                 try:
-                    product = json.loads(line)
-                except ValueError:
+                    reduced = json.dumps(reduce(json.loads(line)), ensure_ascii=False, separators=(",", ":")).encode()
+                except Exception:       # no JSON, another shape, half a character: one record, not the index of the week
                     stats["unreadable"] += 1
                     continue
-                out.write(json.dumps(reduce(product), ensure_ascii=False, separators=(",", ":")).encode() + b"\n")
+                out.write(reduced + b"\n")
     print(json.dumps(stats))
 
 
@@ -122,6 +123,8 @@ def main():
         stats.update(json.loads(process.stdout.read()))
         if process.wait() != 0:
             sys.exit("a worker failed")
+    if stats["unreadable"] > MOST_UNREADABLE * stats["lines"]:
+        sys.exit(f"{stats['unreadable']} of {stats['lines']} records cannot be read: the export has changed")
     stats = dict(stats, complete=complete, workers=count, seconds=round(time.monotonic() - started, 1),
                  extract_bytes=sum((out_dir / f"world-{n}.jsonl.gz").stat().st_size for n in range(count)))
     (out_dir / "world-stats.json").write_text(json.dumps(stats, indent=2) + "\n")

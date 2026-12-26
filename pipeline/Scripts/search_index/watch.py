@@ -15,6 +15,9 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 
+PACKAGE = "dach-manifest.json"
+
+
 def load(name, request):
     """The JSON there, or the error: after three attempts, unless there is nothing."""
     for attempt in range(3):
@@ -37,9 +40,15 @@ def call(name, **arguments):
 
 def package_problem():
     """The package of the phones is built every month on a Mac (phone_job.py). Before the first one there is nothing to miss."""
-    manifest, problem = load("package", f"https://github.com/{os.environ['GITHUB_REPOSITORY']}/releases/latest/download/dach-manifest.json")
-    if problem:
-        return None if problem.endswith(" 404") else problem
+    repository = os.environ["GITHUB_REPOSITORY"]
+    manifest, problem = load("package", f"https://github.com/{repository}/releases/latest/download/{PACKAGE}")
+    if problem and problem.endswith(" 404"):
+        releases, problem = load("releases", urllib.request.Request(f"https://api.github.com/repos/{repository}/releases?per_page=100",
+                                                                    headers={"Authorization": f"Bearer {os.environ['GH_TOKEN']}"}))
+        if any(asset["name"] == PACKAGE for release in releases or () for asset in release["assets"]):
+            return f"the newest release has no {PACKAGE}, where the phones look for their package: publish it once more with both files"
+    if problem or not manifest:
+        return problem
     exported = datetime.fromisoformat(manifest["source_date"])
     if datetime.now(timezone.utc) - exported > timedelta(days=45):
         return f"the package of the phones is of {exported:%Y-%m-%d}: the monthly job did not publish a newer one (phone_job.py status)"

@@ -20,8 +20,9 @@ import time
 from collections import Counter
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "off_index"))
+sys.path[:0] = [str(Path(__file__).resolve().parent), str(Path(__file__).resolve().parents[1] / "off_index")]
 import offindex  # noqa: E402
+from extract_world import MOST_UNREADABLE  # noqa: E402
 
 GERMANY, AUSTRIA, SWITZERLAND, SCANNED, PREFIX, ONLINE = 1, 2, 4, 8, 16, 32
 LISTED = {"en:germany": GERMANY, "en:austria": AUSTRIA, "en:switzerland": SWITZERLAND}
@@ -75,9 +76,13 @@ def part(path):
     with gzip.open(path, "rt", encoding="utf-8") as lines:
         for line in lines:
             product = json.loads(line)
-            row, verdict = judge(product)
+            try:
+                row, verdict = judge(product)
+                listed = any(country in LISTED for country in product.get("countries_tags") or [])
+            except Exception:       # a field of another shape: one product less
+                row, verdict, listed = None, "unreadable", False
             stats["world:" + verdict] += 1
-            if any(country in LISTED for country in product.get("countries_tags") or []):
+            if listed:
                 stats["dach:" + verdict] += 1
             if row:
                 rows.append(tuple(row[c] for c in COLUMNS))
@@ -103,6 +108,9 @@ def main():
             stats.update(counted)
             db.executemany(insert, rows)
     db.commit()
+    if stats["world:unreadable"] > MOST_UNREADABLE * sum(n for verdict, n in stats.items() if verdict.startswith("world:")):
+        target.unlink()
+        sys.exit(f"{stats['world:unreadable']} products cannot be judged: the export has changed")
     result = {"products": db.execute("SELECT count(*) FROM product").fetchone()[0], "verdicts": dict(sorted(stats.items())),
               "seconds": round(time.monotonic() - started, 1)}
     (folder / "staged-stats.json").write_text(json.dumps(result, indent=2) + "\n")

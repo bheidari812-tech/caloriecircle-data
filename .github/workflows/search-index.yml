@@ -26,6 +26,7 @@ jobs:
       - name: Is there a newer export?
         id: export
         run: |
+          case "$SERIAL" in [0-9][0-9]) ;; *) echo "The serial has two digits" >&2; exit 1 ;; esac
           modified=$(curl -sSfIL --retry 5 --retry-all-errors "$EXPORT" | tr -d '\r' | sed -n 's/^last-modified: //Ip' | tail -1)
           version=$(date -u -d "$modified" +%Y%m%d)$SERIAL
           have=$(python3 -I -c 'import json; print(json.load(open("search-index.json"))["version"])' 2>/dev/null || echo 0)

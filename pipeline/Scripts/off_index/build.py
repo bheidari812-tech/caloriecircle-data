@@ -29,8 +29,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import offindex  # noqa: E402
 
-RULES = ("invalid_barcode", "obsolete", "missing_name", "prepared_only", "not_per_100", "incomplete_nutrients",
-         "implausible_nutrients", "quality_errors", "values_per_piece", "documented_wrong_values", "unclear_unit",
+RULES = ("invalid_barcode", "obsolete", "not_food", "missing_name", "prepared_only", "not_per_100", "incomplete_nutrients",
+         "implausible_nutrients", "nothing_entered", "quality_errors", "values_per_piece", "documented_wrong_values", "unclear_unit",
          "unit_conflict", "duplicate_barcode")
 
 
