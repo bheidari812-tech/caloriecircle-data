@@ -1,0 +1,178 @@
+{
+ "format": 1,
+ "version": 2026122601,
+ "source_date": "2026-12-26T05:40:38Z",
+ "products": 1333237,
+ "parts": [
+  {
+   "name": "products-01.tsv",
+   "rows": 40000,
+   "sha256": "b71620144c48ebe3d1d4a43d0f836ddaceb30900e3c53daec856a53319d67216"
+  },
+  {
+   "name": "products-02.tsv",
+   "rows": 40000,
+   "sha256": "4fc052dffd7ef81379f236da617c110874ea9b8f2b18bc79ef58aa90f60918a4"
+  },
+  {
+   "name": "products-03.tsv",
+   "rows": 40000,
+   "sha256": "b0bb84b85710077ecc4f7f251852859f61c072d433b7890df8d809596876c789"
+  },
+  {
+   "name": "products-04.tsv",
+   "rows": 40000,
+   "sha256": "c7b3dce00b4d5450f4bed545c2ff03bfd9ebfeaaf1ff7f53fc529b628fd9ce37"
+  },
+  {
+   "name": "products-05.tsv",
+   "rows": 40000,
+   "sha256": "432f90faacaf565331a44519f9ad7be36b4785b9cdf5336ac9eac33badb48b5e"
+  },
+  {
+   "name": "products-06.tsv",
+   "rows": 40000,
+   "sha256": "01925470d098ccb3efb6c9094eee2a5992cd7763ce427067a76da3f2fe0d9a36"
+  },
+  {
+   "name": "products-07.tsv",
+   "rows": 40000,
+   "sha256": "0f5b5a79f1e444bb8e00919bab214aa7354e055a1d829d5970c2aa1fc69b4213"
+  },
+  {
+   "name": "products-08.tsv",
+   "rows": 40000,
+   "sha256": "0b84cdff339d0db53c5e690617af881b5fd04df4603a47ba659a28ea53d157e7"
+  },
+  {
+   "name": "products-09.tsv",
+   "rows": 40000,
+   "sha256": "297106ac1f20f4020a1f5120f091d0c63fc56d60cd1d15b9f8b0701cbfc57c5c"
+  },
+  {
+   "name": "products-10.tsv",
+   "rows": 40000,
+   "sha256": "8bed95059c4e0719f40ff79fbe71af34bc1d68cbab76cd02e7a774c87a60dd0a"
+  },
+  {
+   "name": "products-11.tsv",
+   "rows": 40000,
+   "sha256": "4e198eaef1640e52ac50dbc4895e7e372346b99c1515ac58970738d9f43ed64e"
+  },
+  {
+   "name": "products-12.tsv",
+   "rows": 40000,
+   "sha256": "bebf7b4414ceeb4ad4fc487fff5ec2d91341c1b5a2b6a7d6b3d5d311abdec4d2"
+  },
+  {
+   "name": "products-13.tsv",
+   "rows": 40000,
+   "sha256": "67686c1857851ee7ee7cad06ccb16c3647aad6d9bc29a3dd9bfa59aac097dfdf"
+  },
+  {
+   "name": "products-14.tsv",
+   "rows": 40000,
+   "sha256": "c7f991790f9c61b4c3e51d71a60daa045c7af17a748adc08c82c210d2b520a42"
+  },
+  {
+   "name": "products-15.tsv",
+   "rows": 40000,
+   "sha256": "1ac8d1f5169cff34991a3554887ac6bd3396f79fd0474c0e87fc7d6ebfb95fb3"
+  },
+  {
+   "name": "products-16.tsv",
+   "rows": 40000,
+   "sha256": "4d033068aea4e8356313af3ac0876cfe6606d377d3e2eb026660c8bcb0850de9"
+  },
+  {
+   "name": "products-17.tsv",
+   "rows": 40000,
+   "sha256": "f83ce8c7f2cf4bb7c6509857000ba5f57f7f48e46efe25fa0a934a9be3005835"
+  },
+  {
+   "name": "products-18.tsv",
+   "rows": 40000,
+   "sha256": "a020ccab4fd74ab67f92962e3ce1aac3738e6aac83c91ae0701bc046c9d8178e"
+  },
+  {
+   "name": "products-19.tsv",
+   "rows": 40000,
+   "sha256": "a58ea46c00bfec24167b14460b5c5906a2817e03d7c57bd29c46b02ca20c71cb"
+  },
+  {
+   "name": "products-20.tsv",
+   "rows": 40000,
+   "sha256": "6d8c9994ec6c6df252fb4cf6903d55844d973335b2f0959cf5c881a66bf292b9"
+  },
+  {
+   "name": "products-21.tsv",
+   "rows": 40000,
+   "sha256": "75e75cbfceb11ccfc953b208e13eacf05299b9e690b973f54377ca671e18ad27"
+  },
+  {
+   "name": "products-22.tsv",
+   "rows": 40000,
+   "sha256": "38b591b48f951ec925c4c4cfca9ec9821b31d50bbb2260ec33db45c6459ab5bd"
+  },
+  {
+   "name": "products-23.tsv",
+   "rows": 40000,
+   "sha256": "b66280a8cdfcf0fbef60ea57a80cbc8fa7b3746b1e360ced34607bbe9c9e0096"
+  },
+  {
+   "name": "products-24.tsv",
+   "rows": 40000,
+   "sha256": "a3d809c5cf7d20e8da4fc04f8bc4b48d71bfbe5a955b097f4760c01894573736"
+  },
+  {
+   "name": "products-25.tsv",
+   "rows": 40000,
+   "sha256": "2f9049d1573b5c53855be444f6b510537e293280e0c20bc205704ce7c5168ea3"
+  },
+  {
+   "name": "products-26.tsv",
+   "rows": 40000,
+   "sha256": "8c29e2d5181e8893141a77a45b01533312d4ffc17afe232f1ded72d814cd9c5f"
+  },
+  {
+   "name": "products-27.tsv",
+   "rows": 40000,
+   "sha256": "dad02478e91f61c2aa8d1e18d2e7bdbf35b404432679b781fe3a12ff6e8486f1"
+  },
+  {
+   "name": "products-28.tsv",
+   "rows": 40000,
+   "sha256": "6bf1e4f3c5e631ec710d1726253ad2b64bb519f8dc8e88ca1d2c8a73ac88b2e9"
+  },
+  {
+   "name": "products-29.tsv",
+   "rows": 40000,
+   "sha256": "b939b6444fb191bd281dabdceed0fd2ecda1a48dddcf946ed99bf93e13c38beb"
+  },
+  {
+   "name": "products-30.tsv",
+   "rows": 40000,
+   "sha256": "04a064d47b4cb7422c8a6ef5f7ee5690ffbf396c8419b8a34f9944ac099abc25"
+  },
+  {
+   "name": "products-31.tsv",
+   "rows": 40000,
+   "sha256": "dad95c009beda0dba6be3dd58546431eefc5b4c149f6287af2f5b3d7df7132df"
+  },
+  {
+   "name": "products-32.tsv",
+   "rows": 40000,
+   "sha256": "3c785e2285f057a3889d0a1260ed6a9c80d781d62ee4334d813fb36efab945bc"
+  },
+  {
+   "name": "products-33.tsv",
+   "rows": 40000,
+   "sha256": "127c652033b701ca05955ba4a4cc05d2d26075d5701457166d17b64876fa6a4c"
+  },
+  {
+   "name": "products-34.tsv",
+   "rows": 13237,
+   "sha256": "7e74097bff25b81941d4834bb305542e1709e0eaaf44392169852cc5ad87bf15"
+  }
+ ]
+}
