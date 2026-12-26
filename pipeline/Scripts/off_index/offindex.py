@@ -380,7 +380,7 @@ def evaluate(product):
 
 # ---------------------------------------------------------------- variants
 
-_SIZE = re.compile(r"^(?:\d+(?:x\d+)?|\d*(?:g|kg|ml|cl|l|er|x|stuck|pack|st|pet|dose|flasche|mehrweg|einweg|pfand))$")
+_SIZE = re.compile(r"^(?:\d+(?:x\d+)?|\d*(?:g|kg|ml|cl|l|er|x|stuck|pack|st|pet|dose|flasche|mehrweg|einweg|pfand|liter|gramm|stk|packung))$")
 
 
 def first_brand(brand):
@@ -395,27 +395,52 @@ def core_name(name, brand):
     return " ".join(words or sized) or fold(name)
 
 
-_GENERIC_BRAND_WORDS = {"gmbh", "co", "kg", "ag", "the", "company", "sa", "nv", "srl", "services", "technical", "und", "and"}
+_LEGAL_FORMS = {"gmbh", "co", "kg", "ag", "the", "company", "sa", "nv", "srl", "services", "technical", "und", "and"}
+_PERCENT = re.compile(r"(\d+(?:[.,]\d+)?) *%")
 
 
-def brand_words(brand):
-    return {w for w in fold(brand).split() if w not in _GENERIC_BRAND_WORDS}
+class Variant:
+    """What a product row says, to tell whether another one would only say it once more: the same product in another size, or
+    entered a second time ("Kidneybohnen · Bonduelle" and "Bonduelle Kidney Bohnen"). The app's `OFFVariant`."""
 
+    def __init__(self, name, brand, kcal):
+        words = fold(name).split()
+        percents = [("-" if re.search(r"(?:^| )-$", name[:m.start()]) else "") + str(float(m[1].replace(",", "."))) for m in _PERCENT.finditer(name)]
+        # "72 %" may be left out on one of two packs, "-30 %" is another recipe. What is all of it ("100 % Whey") tells nothing apart.
+        self.percents = [p for p in percents if p[0] != "-" and p != "100.0"]
+        self.words = ([w for w in words if not _SIZE.match(w)] or words) + [p for p in percents if p[0] == "-"]
+        self.brands = []
+        for part in brand.split(","):
+            named = [w for w in fold(part).split() if w not in _LEGAL_FORMS]
+            if any(w != "bio" for w in named):                              # "Bio" alone names nobody
+                self.brands.append((set(named), "".join(named)))
+        self.brand_words = set().union(*(w for w, _ in self.brands))
+        self.organic = any(w.startswith("bio") or w.endswith("bio") for w in (*self.words, *self.brand_words))
+        self.kcal = kcal
 
-def same_variant(a, b):
-    """Would two products look identical in a result list? Same core name and unit, the same brand family
-    (a shared brand word, or the same brand written together) and energy within 4 % (at least 3 kcal).
-    Different package sizes of one drink are the same variant; "Zero" and "Light" are not. `a` is shown: a product without
-    a brand says less than it, but never stands for one with a brand."""
-    if a["unit"] != b["unit"] or a["core"] != b["core"]:
-        return False
-    if abs(a["kcal"] - b["kcal"]) > max(3.0, 0.04 * max(a["kcal"], b["kcal"])):
-        return False
-    words_a, words_b = brand_words(a["brand"]), brand_words(b["brand"])
-    if not words_a or not words_b:
-        return not words_b
-    return bool(words_a & words_b) or "".join(sorted(words_a)) == "".join(sorted(words_b)) \
-        or fold(a["brand"]).replace(" ", "") == fold(b["brand"]).replace(" ", "")
+    @property
+    def keys(self):
+        """Two that say the same have one of these in common: the name written together or its words in any order, each with and
+        without the brand."""
+        rest = [w for w in self.words if w not in self.brand_words and w != "bio"] or self.words
+        together = [set(rest), {*self.words, *self.brand_words}] + [{*self.words, *w} for w, _ in self.brands]
+        return ["".join(self.words), "".join(rest)] + [" ".join(sorted(words)) for words in together]
+
+    def says(self, other):
+        """Whether `other` adds nothing to this one, which is shown: the same words, a brand in common and nearly the same
+        energy. The unit does not count, one of the two is mistaken then. Without a brand `other` says less, but never stands
+        for one with a brand."""
+        if abs(self.kcal - other.kcal) > max(3.0, 0.04 * max(self.kcal, other.kcal)):
+            return False
+        if self.percents and other.percents and self.percents != other.percents:
+            return False
+        if other.brands and (self.organic != other.organic or not any(
+                x == y or a <= b or b <= a for a, x in self.brands for b, y in other.brands)):
+            return False
+        common = self.brand_words & other.brand_words
+        written = [("".join(v.words), "".join([w for w in v.words if w not in common] or v.words)) for v in (self, other)]
+        return any(a == b for a, b in zip(*written)) or (
+            set(other.words) <= set(self.words) | self.brand_words and set(self.words) <= set(other.words) | other.brand_words)
 
 
 # ---------------------------------------------------------------- search
@@ -549,15 +574,17 @@ class Index:
                            1 - row["german_name"], not row["brand"], 1 - row["unit_confirmed"], -row["scans"], len(name),
                            row["code"], row))
         scored.sort(key=lambda s: s[:-1])
-        # One entry per variant: the best-ranked product represents the others (see same_variant).
-        by_core, results = {}, []
+        # One entry per variant: the best-ranked product represents the others.
+        by_key, results = {}, []
         for *_, row in scored:
-            shown = next((r for r in by_core.get(row["core"], ()) if same_variant(r, row)), None)
+            variant = Variant(row["name"], row["brand"], row["kcal"])
+            shown = next((r for key in variant.keys for v, r in by_key.get(key, ()) if v.says(variant)), None)
             if shown is not None:
                 shown["variants"] += 1
             else:
                 row["variants"] = 1
-                by_core.setdefault(row["core"], []).append(row)
+                for key in variant.keys:
+                    by_key.setdefault(key, []).append((variant, row))
                 results.append(row)
         return total, results
 

@@ -26,6 +26,7 @@ COLUMNS = ("code", "scans", "kcal", "protein", "carbs", "fat", "fiber", "serving
            "brand", "quantity", "serving_name", "more")
 ROWS = 40_000             # about 4 MB: one request, one transaction
 FEWEST = 1_000_000        # the server refuses less as well
+MOST = 1_400_000          # two of them fit into the free 500 MB while they are exchanged; the least used stay out
 CHOSEN = "region > 0 OR scans > 0"
 ORDER = "coalesce(rank_dach, 9999999), region = 0, scans DESC, german_name DESC, code"
 
@@ -44,7 +45,7 @@ def more(alt, brand):
 
 def rows(db):
     names = [c for c in COLUMNS if c != "more"]
-    for *row, alt in db.execute(f"SELECT {', '.join(names)}, alt FROM product WHERE {CHOSEN} ORDER BY {ORDER}"):
+    for *row, alt in db.execute(f"SELECT {', '.join(names)}, alt FROM product WHERE {CHOSEN} ORDER BY {ORDER} LIMIT {MOST}"):
         yield "\t".join(field(v) for v in (*row, more(alt, row[names.index("brand")])))
 
 
