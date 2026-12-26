@@ -1,0 +1,58 @@
+# Net content stated on the label, for records whose package size lacks its unit ("55unknown", "700").
+# Applies only while the record still holds the text in 'recorded' (a later correction in Open Food Facts wins).
+# label_text is the OCR excerpt of the Open Food Facts photo (the estimate sign ℮ often reads as "e");
+# found with Validation/search-2.0/units/belege/pack_rule.py, every row checked by hand on 18.12.2026.
+code	recorded	package	evidence	reference	label_text	checked
+7781210	450	450 g	off_photo	image 3	für Lebensmittel. www.q-s.de 450 g e (ca.	2026-12-18
+28075332	250	250 g	off_photo	image 1	ÜR DIE GAN ITALIANO 5 x 50g = 250g E FAMI	2026-12-18
+47495314014	50	50 g	off_photo	image 1	ehr geeignet PUR PUNKT Inhalt 50g Sch w	2026-12-18
+3760115033498	135	135 g	off_photo	image 2	en Lochsrogen uten POIDS NET: 135g NELWE	2026-12-18
+4008391021044	500	500 g	off_photo	image 1	haltbar bis Ende: Siehe Seite 500g e umwe	2026-12-18
+4008577020663	390	390 g	off_photo	image 1	NATURE Kakao Serviervorschlag 390g e Nett	2026-12-18
+4014400908589	105	105 g	off_photo	image 4	osterior del envase Peso neto 105g AUGUS	2026-12-18
+4016241030986	150	150 g	off_photo	image 3	ANTWORTUN 150 g e 100	2026-12-18
+4017700975978	250	250 g	off_photo	image 2	ltbar bis: 30.09.2020 Inhalt: 250g net f	2026-12-18
+4024083360024	200	200 g	off_photo	image 3	e, geschwärzte Oliven Inhalt: 200 g	2026-12-18
+4038413794502	400	400 g	off_photo	image 4	rseite pro Portion (400g) 187 400g e 2324	2026-12-18
+4045992064377	160	160 g	off_photo	image 4	zatmosphäre verpackt. Inhalt: 160 g e ALLF	2026-12-18
+4047247080804	200	200 g	off_photo	image 2	n** Je 100 g: 485 kJ/115 kcal 200 g e	2026-12-18
+4051009034974	400	400 g	off_photo	image 3	C bis +7°C mindestens haltbar 400 g e bis:	2026-12-18
+4056489144090	200	200 g	off_photo	image 2	hstoffbedingten Schwankungen. 200 g e ✰ LT	2026-12-18
+4061461167448	150	150 g	off_photo	image 1	ssen und Haselnusscreme Kakao 150 g e Mind	2026-12-18
+4061461538255	750	750 g	off_photo	image 2	mach Kodung NUTRI-SCORE ABCDE 750 g e LABE	2026-12-18
+4066447366792	37,5	37,5 g	off_photo	image 4	ESPRESSO CRUNCH Vollmich BIO 37,5 g e Sard	2026-12-18
+4250356124097	150	150 g	off_photo	image 3	<0,5 g 1,2 g 3,1 g Füllmenge: 150g DE-N	2026-12-18
+4260129581569	450	450 g	off_photo	image 4	worden Charge: 62658 Inhalt: 450 g Sulfi	2026-12-18
+4260131325205	475	475 g	off_photo	image 4	3 Fra HRB 11346 Nettogewicht: 475 g e halt	2026-12-18
+4260159929256	125	125 g	off_photo	image 1	its à l'avoine | Haverkoekjes 125 g e 4.4	2026-12-18
+4260350928508	63	63 g	off_photo	image 4	O NL-BIO-01 EU-Landwirtschaft 63g e	2026-12-18
+4311501043578	250	250 g	off_photo	image 6	mwelt FOLIE GELBER SACK/TONNE 250 g e edek	2026-12-18
+4311501107911	750	750 g	off_photo	image 5	LABEL NATIO i LABEL.COM VEGAN 750g e EDEK	2026-12-18
+4311501134658	750	750 g	off_photo	image 1	12-13 MIN 600 Watt 12-14 MIN 750g e • Zu	2026-12-18
+4311501681190	750unknown	750 g	off_photo	image 1	wert 252 kJ/ 60 kcal 600 Wutt 750g e EDEK	2026-12-18
+4311501696101	200	200 g	off_photo	image 6	Y: AGROCERT PO.C. 525-8837.06 200 g e Hier	2026-12-18
+4316268521734	200	200 g	off_photo	image 1	AN EIWEIB GOLDEN EIS 2018 99 200g e Ohne	2026-12-18
+4316268640930	180	180 g	off_photo	image 1	BOHNEN EIR EN GEWINN FUR ALLE 180 g e FAIR	2026-12-18
+4335619099661	200	200 g	off_photo	image 1	T-W.DE haltungsform.de 1 2 34 200g e NUTR	2026-12-18
+4335619339620	227	227 g	off_photo	image 4	+7°C mindestens haltbar bis: 227g e RICH	2026-12-18
+4335619376380	250	250 ml	off_photo	image 1	250 ml e Delu	2026-12-18
+4337185767838	175	175 g	off_photo	image 5	ă/Hmotnost/ Нетно количество: 175 g e 4 "3	2026-12-18
+4337256775595	160	160 g	off_photo	image 1	ww.msc.org/de [MN- Füllmenge: 160g €	2026-12-18
+4337256886710	250	250 g	off_photo	image 3	10 www.rewe.de/kontakt MV 006 250g e EINE	2026-12-18
+4711727530263	120	120 g	off_photo	image 1	taiwan 8 Pieces / Net Weight: 120 g No Ar	2026-12-18
+5000159600927	200unknown	200 g	off_photo	image 7	kcal 4% 1000 1260 kJ/301 kcal 200 g e	2026-12-18
+5060112733208	200	200 g	off_photo	image 2	otnost Hmotnosť: B FE 9076656 200g e ná G	2026-12-18
+5201066141118	400unknown	400 g	off_photo	image 7	BEAN KAQAPO BAPOE/NET WEIGHT 400g	2026-12-18
+5281128604386	350	350 g	off_photo	image 1	0 g) / (as) dastgll anall BOB 350g e	2026-12-18
+5425038430646	350	350 g	off_photo	image 1	B GLUTEN FREE INSECT FRIENDLY 350 g e Serv	2026-12-18
+5900617044822	180	180 g	off_photo	image 2	Masa netto: 0,30g Net weight: 180g e	2026-12-18
+5901996002090	140	140 g	off_photo	image 4	3 handmade Masa netto/net wt. 140 g/4,93	2026-12-18
+5907069000406	500	500 g	off_photo	image 3	DRY DEMERARA Masa Net weight: 500 g Przec	2026-12-18
+6970499520423	320	320 g	off_photo	image 1	ANG CUN 1773 京式 饼 Net Weight: 320G 净含量:3	2026-12-18
+7610369420239	150	150 g	off_photo	image 3	pelo menos 1 rebuçado por dia 150g e 02.2	2026-12-18
+8002590043483	400	400 g	off_photo	image 3	estion Net weight - Poids net 400g 14.11	2026-12-18
+8005180150295	250	250 g	off_photo	image 1	DA GALLINE ALLEVAT BARN EGGS 250g e	2026-12-18
+8007290335074	500	500 g	off_photo	image 9	06 AGRICOLTURA ITALIA ORGANIC 500g e OREC	2026-12-18
+8690777221405	650unknown	650 g	off_photo	image 3	aigre, sucre, sel. Poids net: 650 g Poids	2026-12-18
+8719881998598	55unknown	12 x 55 g	off_photo	image 10	Nettoinhalt: 12 Riegel à 55 ge	2026-12-18
+9521004853115	400	400 ml	off_photo	image 4	) Sandtorkai 37 20457 Hamburg 400 ml e M AL	2026-12-18

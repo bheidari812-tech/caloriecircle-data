@@ -2,7 +2,7 @@
 
 ## Database
 
-The product databases published in the releases of this repository are derived from the Open Food Facts database
+The product databases and search indexes published in the releases of this repository are derived from the Open Food Facts database
 (https://openfoodfacts.org) and are made available under the **Open Database License (ODbL) 1.0**:
 https://opendatacommons.org/licenses/odbl/1.0/
 
@@ -16,4 +16,4 @@ the ODbL, and keep it open (see the licence text for the exact conditions).
 
 ## Scripts
 
-The scripts in `scripts/` may be used, copied and modified freely, without warranty.
+The scripts in `scripts/` and `pipeline/` may be used, copied and modified freely, without warranty.

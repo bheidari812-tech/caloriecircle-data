@@ -1,0 +1,19 @@
+# Every day: does the product search of the CalCircle app answer, is its index up to date, is the free plan sufficient?
+# A failed run is a mail from GitHub. The original of this file is in the app's repository (Server/search-index/github).
+name: Search watch
+on:
+  schedule:
+    - cron: '37 6 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  watch:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: python3 -I pipeline/Scripts/search_index/watch.py search-index.json
+        env:
+          SEARCH_URL: ${{ vars.SEARCH_URL }}
+          SEARCH_KEY: ${{ vars.SEARCH_KEY }}

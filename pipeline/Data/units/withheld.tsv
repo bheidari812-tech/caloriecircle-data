@@ -1,0 +1,5 @@
+# Products left out of the offline index because their values were recognised as wrong and no matching declaration
+# exists to correct them (Validation/search-2.0/units/BERICHT.md, "Nährwertfehler"). Applies only while the record
+# still has `previous_kcal` (within 2 %). Saved diary entries and favourites keep their own copy of the food.
+code	previous_kcal	reason	evidence	checked
+20306151	68.7	Name „Basilikum-Creme mit Aceto Balsamico di Modena“ (Rizzoli), aber Fotos und Werte gehören zu Kartoffeln (Pizzoli: je 100 g 72 kcal roh bzw. 89,5 kcal gedämpft); keine Deklaration für das benannte Produkt	OFF-Etikettfotos 5 und 7 (Texterkennung, von Hand geprüft)	2026-12-18

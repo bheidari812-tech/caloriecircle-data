@@ -1,0 +1,66 @@
+# Once a week: a new index for the product search of the CalCircle app, out of the official Open Food Facts export.
+# The database fetches it by itself in the following night and checks it before it is used. No secrets, no costs: runners are
+# free for public repositories. The original of this file is in the app's repository (Server/search-index/github).
+name: Search index
+on:
+  schedule:
+    - cron: '17 8 * * 0'      # Sunday; the export of the day appears around 5:40 UTC
+  workflow_dispatch:
+    inputs:
+      serial:
+        description: Two digits. Take the next one to build the same export again, for example after a change of the rules
+        default: '01'
+permissions:
+  contents: write
+concurrency:
+  group: search-index
+jobs:
+  index:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    env:
+      EXPORT: https://static.openfoodfacts.org/data/openfoodfacts-products.jsonl.gz
+      SERIAL: ${{ inputs.serial || '01' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Is there a newer export?
+        id: export
+        run: |
+          modified=$(curl -sSfIL --retry 5 --retry-all-errors "$EXPORT" | tr -d '\r' | sed -n 's/^last-modified: //Ip' | tail -1)
+          version=$(date -u -d "$modified" +%Y%m%d)$SERIAL
+          have=$(python3 -I -c 'import json; print(json.load(open("search-index.json"))["version"])' 2>/dev/null || echo 0)
+          echo "export of $modified, index $version, published $have"
+          if [ "$version" -gt "$have" ]; then echo "new=yes" >> "$GITHUB_OUTPUT"; fi
+      - name: Read the export
+        if: steps.export.outputs.new
+        run: |
+          set -o pipefail
+          for attempt in 1 2; do
+            rm -rf "$RUNNER_TEMP/world"
+            curl -sSfL -D "$RUNNER_TEMP/headers" "$EXPORT" | python3 -I pipeline/Scripts/search_index/extract_world.py - "$RUNNER_TEMP/world" 4 && exit 0
+          done
+          exit 1
+      - name: Judge the products and write the index
+        if: steps.export.outputs.new
+        run: |
+          modified=$(tr -d '\r' < "$RUNNER_TEMP/headers" | sed -n 's/^last-modified: //Ip' | tail -1)
+          version=$(date -u -d "$modified" +%Y%m%d)$SERIAL
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+          python3 -I pipeline/Scripts/search_index/stage.py "$RUNNER_TEMP/world" 4
+          python3 -I pipeline/Scripts/search_index/server_index.py "$RUNNER_TEMP/world/staged.sqlite" "$RUNNER_TEMP/index" \
+            --version "$version" --date "$(date -u -d "$modified" +%Y-%m-%dT%H:%M:%SZ)" --repository "$GITHUB_REPOSITORY"
+      - name: Publish the open copy, then point to it
+        if: steps.export.outputs.new
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # Never "latest": that release carries the product database of the app.
+          gh release create "search-$VERSION" "$RUNNER_TEMP"/index/products-*.tsv --prerelease --latest=false \
+            --title "Search index $VERSION" --notes-file "$RUNNER_TEMP/index/SOURCE.md"
+          cp "$RUNNER_TEMP/index/search-index.json" search-index.json
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add search-index.json
+          git commit -m "Search index $VERSION"
+          git pull --rebase --quiet
+          git push

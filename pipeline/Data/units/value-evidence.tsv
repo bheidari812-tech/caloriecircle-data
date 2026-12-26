@@ -1,0 +1,26 @@
+# Nutrition values corrected from the product's own label photo (or manufacturer page) because the record's values
+# were recognised as wrong (Validation/search-2.0/units/BERICHT.md, "Nährwertfehler"). Each row replaces kcal,
+# protein, carbs, fat and fibre with the label's per-100 declaration in the state the label declares, only while
+# the record still has `previous_kcal` (within 2 %): when Open Food Facts changes the record, the row no longer
+# applies. Empty fibre = not declared. "<0,1 g" is kept as 0.1 and "<0.5 g" as 0.5, as Open Food Facts stores them.
+# Unit and serving are decided on the record as before (Scripts/off_index/evidence.py). See README.md in this folder.
+code	unit	kcal	protein	carbs	fat	fiber	previous_kcal	evidence	reference	label_text	checked
+20058593	g	515	6.6	59.4	26.9		285.71	off_photo	OFF-Etikettfoto 2 (von Hand gelesen; Lidl France, 500 g = 2 x 250 g)	pour 100 g: 2151 kJ/515 kcal; Matières grasses 26,9 g; Glucides 59,4 g; Protéines 6,6 g	2026-12-18
+20656744	g	365	14.0	70.0	2.6	2.8	40	off_photo	OFF-Etikettfoto 2 (von Hand gelesen; ungekocht, wie verkauft)	ø/100 g ungekocht: 1547 kJ/365 kcal; Fett 2,6 g; Kohlenhydrate 70,0 g; Ballaststoffe 2,8 g; Eiweiß 14,0 g	2026-12-18
+20958756	g	210	13.1	22.5	7.1		460	off_photo	OFF-Etikettfoto 3 (Texterkennung, von Hand geprüft)	pro 100 g: 881 kJ/210 kcal; Fett 7,1 g; Kohlenhydrate 22,5 g; Eiweiß 13,1 g (Portion 225 g: 471 kcal)	2026-12-18
+8410032006062	g	257	16	1.4	21	1.2	192	off_photo	OFF-Etikettfoto 6 (von Hand gelesen; je 100 g wie verkauft)	por 100 g: 1.066 kJ/257 kcal; Grasas 21 g; Hidratos de carbono 1,4 g; Fibra 1,2 g; Proteínas 16 g (una porción 50 g escurrido: 96 kcal)	2026-12-18
+4311596465064	g	128	3.2	22.0	2.9		102	off_photo	OFF-Etikettfoto 3 (von Hand gelesen)	pro 100 g: 539 kJ/128 kcal; Fett 2,9 g; Kohlenhydrate 22,0 g; Eiweiß 3,2 g (Becher 200 g: 255 kcal)	2026-12-18
+4025500224608	g	117	5.9	17.5	2.5		16.32	off_photo	OFF-Etikettfoto 2 (von Hand gelesen)	je 100 g: 492 kJ/117 kcal; Fett 2,5 g; Kohlenhydrate 17,5 g; Eiweiß 5,9 g (1 Becher 180 g: 886 kJ/211 kcal)	2026-12-18
+4061458046954	g	352	25.0	0.1	28.0		88	off_photo	OFF-Etikettfoto 7 (Texterkennung, von Hand geprüft)	Je 100 g: 1461 kJ/352 kcal; Fett 28,0 g; Kohlenhydrate <0,1 g; Eiweiß 25,0 g	2026-12-18
+4061458164689	g	218	7.1	41	1.7	3.7	243.33	off_photo	OFF-Etikettfoto 2 (Texterkennung, von Hand geprüft)	Je 100 g: 917 kJ/218 kcal; Fett 1,7 g; Kohlenhydrate 41 g; Ballaststoffe 3,7 g; Eiweiß 7,1 g	2026-12-18
+4088700053928	g	169	27.3	0.1	6.6		202.67	off_photo	OFF-Etikettfoto 3 (von Hand gelesen; Tabelle gilt abgetropft)	per 100 g (when drained): 707 kJ (169 Cal); Protein 27.3 g; Fat 6.6 g; Carbohydrate less than 0.1 g	2026-12-18
+4800888602251	g	207	8	41	1		187.22	off_photo	OFF-Etikettfoto 2 (von Hand gelesen; Pulver wie verkauft; kcal = 866 kJ / 4,184)	Per 100 g: 866 kJ; Protein 8 g; Fat 1 g; Carbohydrate 41 g	2026-12-18
+4066447423648	g	361	25	45	12	3.5	426.67	off_photo	OFF-Etikettfoto 4 (von Hand gelesen)	pro 100 g: 1507 kJ/361 kcal; Fett 12 g; Kohlenhydrate 45 g (davon mehrwertige Alkohole 19 g); Ballaststoffe 3,5 g; Eiweiß 25 g	2026-12-18
+4335619031265	ml	46	3.4	4.8	1.5	0	14.38	off_photo	OFF-Etikettfoto 3 (Texterkennung, von Hand geprüft)	ø/100 ml: 195 kJ/46 kcal; Fett 1,5 g; Kohlenhydrate 4,8 g; Ballaststoffe 0 g; Eiweiß 3,4 g	2026-12-18
+4250519662442	g	381	66	9.8	6.5	4.0	443.33	off_photo	OFF-Etikettfoto 2 (von Hand gelesen; Pulver)	per 100 g: 1596 kJ/381 kcal; Fat 6.5 g; Carbohydrate 9.8 g; Fibre 4.0 g; Protein 66 g	2026-12-18
+4335619175976	ml	20	0	4.5	0	0	9.6	off_photo	OFF-Etikettfoto 2 (von Hand gelesen)	ø/100 ml: 80 kJ/20 kcal; Fett 0 g; Kohlenhydrate 4,5 g; Ballaststoffe 0 g; Eiweiß 0 g	2026-12-18
+4262424464578	g	421	35	36	13	10	210	off_photo	OFF-Etikettfoto 2 (von Hand gelesen)	pro 100 g: 1768 kJ/421 kcal; Fett 13 g; Kohlenhydrate 36 g; Ballaststoffe 10 g; Eiweiß 35 g	2026-12-18
+5060343743083	g	402	80	5	6.67	0	381.25	off_photo	OFF-Etikettfoto 3 (von Hand gelesen)	Per 100g: 402 kcal/1708 kJ; Fat 6.67 g; Carbohydrate 5 g; Fibre Nil; Protein 80 g	2026-12-18
+5059883468594	g	358	86	2.4	0.5		337.5	off_photo	OFF-Etikettfoto 3 (Texterkennung, von Hand geprüft)	Per 100g: Energy 1520kJ/358kcal, Fat <0.5g, Carbohydrate 2.4g, Protein 86g	2026-12-18
+5059883572161	g	380	80	4.9	3.8		320	off_photo+manufacturer	OFF-Etikettfoto 2; Herstellerseite de.myprotein.com (Herstellerkatalog 2026121806, gleicher Barcode)	Per 100g: Energy 1607kJ/380kcal, Fat 3.8g, Carbohydrate 4.9g, Protein 80g	2026-12-18
+41449475653	g	430	4.4	79.0	10.7		466.67	off_photo	OFF-Etikettfoto 3 (Texterkennung, von Hand geprüft; Trockenmischung wie verkauft)	per 100 g (dry mix): 1800 kJ (430 Cal); Protein 4.4 g; Fat 10.7 g; Carbohydrate 79.0 g (per serving when prepared, approx. 42 g: 196 Cal)	2026-12-18

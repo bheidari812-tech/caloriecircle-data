@@ -26,7 +26,7 @@ Open Food Facts wird von Freiwilligen gepflegt. Die Angaben können unvollständ
 nicht die Angaben auf der Verpackung. Sie dürfen nicht für medizinische Zwecke verwendet werden. Produktbilder sind
 nicht enthalten.
 
-Die Skripte in `scripts/` dürfen frei verwendet werden, um die Datenbank nachzubauen oder zu prüfen.
+Die Skripte in `scripts/` und `pipeline/` dürfen frei verwendet werden, um die Datenbank nachzubauen oder zu prüfen.
 
 ## Herstellung
 
@@ -44,6 +44,14 @@ Derselbe Export ergibt Byte für Byte dieselbe Datenbank und dasselbe Paket. Auf
 numerischem Barcode, Namen, vollständigen Kernnährwerten vom Etikett (keine geschätzten Werte), plausibler Energie
 und bestätigter Einheit: Die Deklaration „je 100 g“ bzw. „je 100 ml“ muss zur Verkaufseinheit der Packung passen.
 Es wird nie zwischen g und ml umgerechnet. Die genauen Zahlen jedes Releases stehen in dessen `SOURCE.md`.
+
+## Suchindex
+
+Für die Online-Suche der App (heute „CalCircle“) entsteht hier jede Woche ein größerer Index aus demselben Export: alles, was in
+Deutschland, Österreich und der Schweiz eingetragen oder gescannt ist, und was sonst irgendwo gescannt wurde.
+[`search-index.json`](search-index.json) nennt den neuesten Stand mit seinen Prüfsummen, die Daten liegen als Vorabversion
+`search-<Version>` unter [Releases](../../releases). Quelle und Lizenz wie oben. Hergestellt wird er mit den Dateien in
+[`pipeline/`](pipeline) durch [GitHub Actions](.github/workflows/search-index.yml).
 
 ## Prüfen
 
@@ -65,4 +73,5 @@ dem zugehörigen privaten Schlüssel signiert ist.
 
 **English summary:** Offline product database of the CalorieCircle iOS app – brand products listed for Germany,
 derived from Open Food Facts and made available under the ODbL 1.0 (contents: DbCL 1.0). Releases contain the SQLite
-database, a signed manifest, source notes and the scripts that produced it.
+database, a signed manifest, source notes and the scripts that produced it. Pre-releases named `search-<version>` hold the
+larger index of the app's online search, built every week from the same export with the files in `pipeline/`.
