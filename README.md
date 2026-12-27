@@ -53,6 +53,13 @@ Deutschland, Österreich und der Schweiz eingetragen oder gescannt ist, und was 
 `search-<Version>` unter [Releases](../../releases). Quelle und Lizenz wie oben. Hergestellt wird er mit den Dateien in
 [`pipeline/`](pipeline) durch [GitHub Actions](.github/workflows/search-index.yml).
 
+## Korrekturen aus der App
+
+Was CalCircle-Nutzer an Produkten aus Open Food Facts korrigieren, steht unter derselben Lizenz (ODbL 1.0, Inhalte DbCL 1.0) und ist ohne Konto,
+kostenlos und maschinenlesbar abrufbar. Adresse und Ablauf stehen unter „Offene Daten“ auf
+[calcircleapp.com/lebensmittel-regeln](https://calcircleapp.com/lebensmittel-regeln/#offene-daten) (English:
+[calcircleapp.com/en/food-rules](https://calcircleapp.com/en/food-rules/#open-data)).
+
 ## Prüfen
 
 ```bash
