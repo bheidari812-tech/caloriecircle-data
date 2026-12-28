@@ -1,7 +1,7 @@
-# Net content stated on the label, for records whose package size lacks its unit ("55unknown", "700").
+# Net content stated on the label, for records with a missing or incorrect package size.
 # Applies only while the record still holds the text in 'recorded' (a later correction in Open Food Facts wins).
-# label_text is the OCR excerpt of the Open Food Facts photo (the estimate sign ℮ often reads as "e");
-# found with Validation/search-2.0/units/belege/pack_rule.py, every row checked by hand on 18.12.2026.
+# The rows of 18.12.2026 are checked OCR excerpts (Validation/search-2.0/units/belege/pack_rule.py).
+# For a misrecorded amount see the label and manufacturer links in the row.
 code	recorded	package	evidence	reference	label_text	checked
 7781210	450	450 g	off_photo	image 3	für Lebensmittel. www.q-s.de 450 g e (ca.	2026-12-18
 28075332	250	250 g	off_photo	image 1	ÜR DIE GAN ITALIANO 5 x 50g = 250g E FAMI	2026-12-18
@@ -56,3 +56,5 @@ code	recorded	package	evidence	reference	label_text	checked
 8690777221405	650unknown	650 g	off_photo	image 3	aigre, sucre, sel. Poids net: 650 g Poids	2026-12-18
 8719881998598	55unknown	12 x 55 g	off_photo	image 10	Nettoinhalt: 12 Riegel à 55 ge	2026-12-18
 9521004853115	400	400 ml	off_photo	image 4	) Sandtorkai 37 20457 Hamburg 400 ml e M AL	2026-12-18
+888849000036	4 g	12 x 60 g	off_photo+manufacturer	https://images.openfoodfacts.org/images/products/088/884/900/0036/4.jpg https://www.questnutrition.com/products/chocolate-chip-cookie-dough-protein-bar	US Chocolate Chip Cookie Dough, 12 Riegel à 60 g	2026-12-27
+888849016723	2.12 g	12 x 60 g	off_photo+manufacturer	https://images.openfoodfacts.org/images/products/088/884/901/6723/5.jpg https://www.questnutrition.com/products/peanut-butter-jelly-crispy-hero-protein-bars	US Peanut Butter & Jelly, GTIN der 12er-Box, je 2.12 oz (60 g)	2026-12-27

@@ -16,6 +16,7 @@ import argparse
 import hashlib
 import json
 import sqlite3
+import subprocess
 import sys
 from pathlib import Path
 
@@ -112,6 +113,10 @@ def main():
         sys.exit(f"only {pointer['products']} products: something went wrong before this step")
     (options.out / "search-index.json").write_text(json.dumps(pointer, indent=1) + "\n")
     (options.out / "SOURCE.md").write_text(source_notes(pointer, options.repository), encoding="utf-8")
+    # Keep the local review beside the export. Only the original data files belong in it.
+    review = options.out.with_name(options.out.name + "-nutrition")
+    subprocess.run([sys.executable, "-I", str(Path(__file__).resolve().parents[1] / "catalog/nutrition_audit.py"),
+                    "--server-only", str(options.out), "--out", str(review)], check=True, stdout=sys.stderr)
     print(json.dumps({"products": pointer["products"], "parts": len(parts), "bytes": sum((options.out / p["name"]).stat().st_size for p in parts)}))
 
 

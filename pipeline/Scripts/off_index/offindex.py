@@ -379,7 +379,11 @@ def evaluate(product):
     serving = serving_columns(product, unit, name, kcal)
     # Values recognised as wrong are replaced by the label's own declaration (Data/units/value-evidence.tsv), after
     # unit and serving were decided on the record as it is.
-    corrected = evidence.documented_values(code, "g" if unit == GRAM else "ml", kcal)
+    basis = "g" if unit == GRAM else "ml"
+    prepared = evidence.prepared_serving(code, product.get("quantity"), basis, kcal, serving["serving_amount"])
+    if prepared and "zubereitet" not in name.lower():
+        name += " (zubereitet)"
+    corrected = evidence.documented_values(code, basis, kcal, (protein, carbs, fat, usable_fibre))
     if corrected:
         kcal, protein, carbs, fat, usable_fibre = corrected
     elif unit == GRAM and per_piece(product, kcal, usable_fibre):
@@ -390,8 +394,8 @@ def evaluate(product):
         # Two decimals: more only come from converting a serving, and the phone and the server must hold the same number.
         "unit": unit, "unit_confirmed": int(confirmed), "unit_rule": rule, "kcal": round(kcal, 2), "protein": round(protein, 2),
         "carbs": round(carbs, 2), "fat": round(fat, 2), "fiber": None if usable_fibre is None else round(usable_fibre, 2),
-        # The package as recorded, or the net content a checked label states when the record lost its unit.
-        "quantity": evidence.documented_package(code, product.get("quantity"))
+        # A dry pack must not become a second shortcut with the prepared food's values.
+        "quantity": "" if prepared else evidence.documented_package(code, product.get("quantity"))
                     or " ".join(str(product.get("quantity") or "").split()),
         **serving,
         "scans": int(scans) if isinstance(scans, (int, float)) else 0,

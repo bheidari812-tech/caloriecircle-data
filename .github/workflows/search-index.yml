@@ -50,6 +50,24 @@ jobs:
           python3 -I pipeline/Scripts/search_index/stage.py "$RUNNER_TEMP/world" 4
           python3 -I pipeline/Scripts/search_index/server_index.py "$RUNNER_TEMP/world/staged.sqlite" "$RUNNER_TEMP/index" \
             --version "$version" --date "$(date -u -d "$modified" +%Y-%m-%dT%H:%M:%SZ)" --repository "$GITHUB_REPOSITORY"
+          python3 -I pipeline/Scripts/off_index/check_serving_source.py "$RUNNER_TEMP/world/staged.sqlite" \
+            "$RUNNER_TEMP/index-nutrition/servings.jsonl" "$RUNNER_TEMP"/world/world-*.jsonl.gz \
+            --server "$RUNNER_TEMP/index" > "$RUNNER_TEMP/index-nutrition/servings.json"
+          {
+            echo "### Nutrition review $version"
+            echo 'Findings are for review only. The artifact includes the affected barcodes.'
+            echo '```'
+            cat "$RUNNER_TEMP/index-nutrition/summary.json" "$RUNNER_TEMP/index-nutrition/servings.json"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Keep the OFF review with the workflow run
+        if: steps.export.outputs.new
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: nutrition-${{ env.VERSION }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/index-nutrition/
+          if-no-files-found: error
+          retention-days: 60
       - name: Publish the open copy, then point to it
         if: steps.export.outputs.new
         env:

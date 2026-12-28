@@ -4,7 +4,7 @@ Open Food Facts stores the label values in fields named `…_100g` whether the l
 The field name therefore proves nothing. The offline index keeps three things apart:
 
 - **Nutrition basis**: per 100 g or per 100 ml. This is the unit of the product in the app.
-- **Package size**: the record's `quantity`. When the record lost the unit ("55unknown", "700"), the index uses the net
+- **Package size**: the record's `quantity`. If an amount is missing its unit or demonstrably wrong, use the net
   content that a checked label states (`package-evidence.tsv`). Otherwise the text stays as it is and gives no package
   portion.
 - **Serving**: an amount in the product's own unit, offered as a portion ("1 Riegel = 55 g"). It is stored in the index
@@ -99,12 +99,14 @@ label states the amount in another form ("75 g raw rice", "42 g when prepared").
 | `code` | Barcode as an integer |
 | `recorded` | The record's package text at the time of the check; the row applies only while the record still says this |
 | `package` | The net content the label states, e.g. "750 g" or "12 x 55 g" |
-| `evidence` | `off_photo` |
-| `reference` | The OFF image id |
-| `label_text` | The text recognition excerpt with the statement (the estimate sign ℮ often reads as "e") |
+| `evidence` | `off_photo` or `off_photo+manufacturer` |
+| `reference` | The OFF image id or links to the photo and manufacturer |
+| `label_text` | The relevant quantities or photo excerpt (the estimate sign ℮ often reads as "e") |
 | `checked` | Date of the check |
 
-What counts as a stated net content:
+For an incorrect amount the label photo and manufacturer must confirm the new size for this box.
+
+For a missing unit, what counts as a stated net content:
 
 - The same number must appear with g, ml, kg or l, together with either:
   - the estimate sign ℮, or
@@ -115,6 +117,14 @@ What counts as a stated net content:
   - "100 g" without such a word, because it is the head of the nutrition table.
 
 Every row was also read by hand.
+
+## prepared-evidence.tsv
+
+The checked label states nutrition and serving weight for the prepared product. The package weight belongs
+to the dry mix. The index appends “(zubereitet)” and leaves the package field empty so the prepared values
+cannot be multiplied by the dry pack size. The serving stays unchanged. Applies only to the same barcode,
+package text, unit, energy per 100 (rounded to two decimals) and serving weight. The label links are in the file.
+The label can itself be inconsistent (Komet 4012281320605, kJ vs kcal per portion). No energy is inferred here.
 
 ## value-evidence.tsv and withheld.tsv: values recognised as wrong
 
@@ -130,7 +140,7 @@ one against the product's own label photo (BERICHT.md, "Bekannte Nährwertfehler
 
 Both apply only while the record still has `previous_kcal` (within 2 %) and, for corrections, the `unit` the label
 states. Unit and serving are decided on the record before the values are replaced. A corrected product gets a new ID
-in the app (the ID contains the values), so diary entries and favourites keep the definition they were saved with.
+in the app. Past diary entries keep the definition they were saved with. On iOS, favourites follow the current catalogue.
 
 | Column | Meaning |
 |---|---|
@@ -138,10 +148,33 @@ in the app (the ID contains the values), so diary entries and favourites keep th
 | `unit` | `g` or `ml`, the basis of the label's table |
 | `kcal`, `protein`, `carbs`, `fat`, `fiber` | The label's values per 100 |
 | `previous_kcal` | The record's energy when it was checked |
+| `previous_macros` | Optional additional check on prior protein, carbohydrate, fat and fibre per 100, space-separated and rounded to two decimals |
 | `evidence` | `off_photo`, or `off_photo+manufacturer` when the manufacturer page for the same barcode agrees |
 | `reference` | The OFF image id and how it was read |
 | `label_text` | The label's values as printed |
 | `checked` | Date of the check |
+
+For the two US Quest boxes checked on 2026-12-27 the label and manufacturer give values for a 60 g bar.
+Scale those by 100/60. [US total carbohydrate](https://www.accessdata.fda.gov/scripts/InteractiveNutritionFactsLabel/assets/InteractiveNFL_TotalCarbohydrate_October2021.pdf)
+includes fibre. Subtract the fibre once to report it separately, keeping polyols in carbohydrate
+([EU 1169/2011, Annex I](https://eur-lex.europa.eu/eli/reg/2011/1169/oj?locale=de)).
+Use declared kcal, including when erythritol is present. The two rows require the checked prior macros
+as well as the checked energy so a later correction with unchanged kcal wins.
+
+## Check serving declarations against the raw source
+
+Use the extract and index of the same export. For a staged phone package select its barcodes with `--phone`.
+For the search server use the matching staging file and server directory with the manifest and TSV parts.
+
+```sh
+python3 -I Scripts/off_index/check_serving_source.py staged.sqlite phone-review.jsonl world/world-*.jsonl.gz --phone OFFProducts.sqlite
+python3 -I Scripts/off_index/check_serving_source.py staged.sqlite server-review.jsonl world/world-*.jsonl.gz --server server
+```
+
+The report lists barcodes whose recorded serving energy differs from the original per-100 energy scaled
+to that amount by more than 3 % and more than 1 kcal. Only comparable units and tables marked as sold
+count. Missing serving declarations are outside this check. A conflict calls for a label review and may
+already have been handled by the serving filter. This check never changes or removes a product.
 
 `Validation/search-2.0/units/BERICHT.md` describes how the rules were measured on products whose unit, package or
 serving is known independently, and how many products they decide.

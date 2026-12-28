@@ -3,7 +3,7 @@
 Nutrition basis, package size and serving are kept apart:
 - basis: whether the per-100 values are per 100 g or per 100 ml. Open Food Facts stores them in fields named "_100g"
   either way, so the field name proves nothing;
-- package: the `quantity` of the record; when it lost its unit ("55unknown", "700"), the net content a checked label
+- package: the `quantity` of the record; when missing a unit or misrecorded, the net content a checked label
   states (Data/units/package-evidence.tsv, `documented_package`);
 - serving: an amount in the product's own unit, offered as a portion ("1 Riegel = 55 g"), only from a nutrition table
   entered per serving whose energy matches (`serving_portion`).
@@ -25,6 +25,7 @@ from pathlib import Path
 import units
 
 EVIDENCE_FILE = Path(__file__).resolve().parents[2] / "Data" / "units" / "unit-evidence.tsv"
+PREPARED_FILE = EVIDENCE_FILE.with_name("prepared-evidence.tsv")
 PACKAGE_FILE = Path(__file__).resolve().parents[2] / "Data" / "units" / "package-evidence.tsv"
 SERVING_FILE = Path(__file__).resolve().parents[2] / "Data" / "units" / "serving-evidence.tsv"
 VALUE_FILE = Path(__file__).resolve().parents[2] / "Data" / "units" / "value-evidence.tsv"
@@ -149,8 +150,8 @@ def load_packages(path=PACKAGE_FILE):
 
 
 def documented_package(code, quantity):
-    """The net content a checked label states ("750 g", "12 x 55 g") for a record whose package size lacks its unit
-    ("750unknown", "750"), else None. Only while the record still holds the text that was checked: a later
+    """The net content a checked label states ("750 g", "12 x 55 g") for a missing or incorrect
+    package size, else None. Only while the record still holds the text that was checked: a later
     correction in Open Food Facts wins. The package never decides the nutrition basis (that is the unit)."""
     global _PACKAGES
     if _PACKAGES is None:
@@ -161,6 +162,20 @@ def documented_package(code, quantity):
     return found[1]
 
 
+_PREPARED = None
+
+
+def prepared_serving(code, quantity, unit, kcal, amount):
+    """Only for a checked label: the nutrition and serving describe prepared food, the pack dry mix."""
+    if amount is None:
+        return False
+    global _PREPARED
+    if _PREPARED is None:
+        _PREPARED = {(int(r["code"]), _recorded(r["recorded"]), r["unit"], float(r["kcal"]), float(r["amount"]))
+                     for r in _rows(PREPARED_FILE)}
+    return (code, _recorded(quantity), unit, round(kcal, 2), amount) in _PREPARED
+
+
 # ---------------------------------------------------------------- values
 
 _VALUES = None
@@ -168,14 +183,14 @@ _WITHHELD = None
 
 
 def load_values(path=VALUE_FILE):
-    """{code: (unit, previous kcal, (kcal, protein, carbs, fat, fibre or None), evidence)} from the value file."""
+    """{code: (unit, previous kcal, (kcal, protein, carbs, fat, fibre or None), evidence, prior macros)}."""
     table = {}
     for r in _rows(path):
         numbers = [_number(r.get(k)) for k in ("kcal", "protein", "carbs", "fat", "previous_kcal")]
         if r.get("unit") in ("g", "ml") and None not in numbers:
             kcal, protein, carbs, fat, previous = numbers
             table[str(int(r["code"]))] = (r["unit"], previous, (kcal, protein, carbs, fat, _number(r.get("fiber"))),
-                                          r["evidence"])
+                                          r["evidence"], tuple(map(float, r.get("previous_macros", "").split())))
     return table
 
 
@@ -185,7 +200,7 @@ def load_withheld(path=WITHHELD_FILE):
             if _number(r.get("previous_kcal")) is not None}
 
 
-def documented_values(code, unit, kcal):
+def documented_values(code, unit, kcal, macros=()):
     """(kcal, protein, carbs, fat, fibre or None) from the product's own label declaration, when the record's values
     were recognised as wrong and it still has the energy that was checked (`previous_kcal`) and the unit the label
     states; else None. The record's own values decide unit and serving before (in offindex.evaluate)."""
@@ -194,6 +209,9 @@ def documented_values(code, unit, kcal):
         _VALUES = load_values()
     found = _VALUES.get(str(code))
     if found is None or found[0] != unit or not _close(kcal, found[1]):
+        return None
+    # An upstream fix can leave kcal unchanged, e.g. correcting only carbohydrate and fibre.
+    if found[4] and found[4] != tuple(None if v is None else round(v, 2) for v in macros):
         return None
     return found[2]
 

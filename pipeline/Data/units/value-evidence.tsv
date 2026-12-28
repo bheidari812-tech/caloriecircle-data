@@ -1,10 +1,10 @@
 # Nutrition values corrected from the product's own label photo (or manufacturer page) because the record's values
 # were recognised as wrong (Validation/search-2.0/units/BERICHT.md, "Nährwertfehler"). Each row replaces kcal,
-# protein, carbs, fat and fibre with the label's per-100 declaration in the state the label declares, only while
+# protein, carbs, fat and fibre with the label's values normalised to 100 in the state the label declares, only while
 # the record still has `previous_kcal` (within 2 %): when Open Food Facts changes the record, the row no longer
 # applies. Empty fibre = not declared. "<0,1 g" is kept as 0.1 and "<0.5 g" as 0.5, as Open Food Facts stores them.
 # Unit and serving are decided on the record as before (Scripts/off_index/evidence.py). See README.md in this folder.
-code	unit	kcal	protein	carbs	fat	fiber	previous_kcal	evidence	reference	label_text	checked
+code	unit	kcal	protein	carbs	fat	fiber	previous_kcal	evidence	reference	label_text	checked	previous_macros
 20058593	g	515	6.6	59.4	26.9		285.71	off_photo	OFF-Etikettfoto 2 (von Hand gelesen; Lidl France, 500 g = 2 x 250 g)	pour 100 g: 2151 kJ/515 kcal; Matières grasses 26,9 g; Glucides 59,4 g; Protéines 6,6 g	2026-12-18
 20656744	g	365	14.0	70.0	2.6	2.8	40	off_photo	OFF-Etikettfoto 2 (von Hand gelesen; ungekocht, wie verkauft)	ø/100 g ungekocht: 1547 kJ/365 kcal; Fett 2,6 g; Kohlenhydrate 70,0 g; Ballaststoffe 2,8 g; Eiweiß 14,0 g	2026-12-18
 20958756	g	210	13.1	22.5	7.1		460	off_photo	OFF-Etikettfoto 3 (Texterkennung, von Hand geprüft)	pro 100 g: 881 kJ/210 kcal; Fett 7,1 g; Kohlenhydrate 22,5 g; Eiweiß 13,1 g (Portion 225 g: 471 kcal)	2026-12-18
@@ -24,3 +24,5 @@ code	unit	kcal	protein	carbs	fat	fiber	previous_kcal	evidence	reference	label_te
 5059883468594	g	358	86	2.4	0.5		337.5	off_photo	OFF-Etikettfoto 3 (Texterkennung, von Hand geprüft)	Per 100g: Energy 1520kJ/358kcal, Fat <0.5g, Carbohydrate 2.4g, Protein 86g	2026-12-18
 5059883572161	g	380	80	4.9	3.8		320	off_photo+manufacturer	OFF-Etikettfoto 2; Herstellerseite de.myprotein.com (Herstellerkatalog 2026121806, gleicher Barcode)	Per 100g: Energy 1607kJ/380kcal, Fat 3.8g, Carbohydrate 4.9g, Protein 80g	2026-12-18
 41449475653	g	430	4.4	79.0	10.7		466.67	off_photo	OFF-Etikettfoto 3 (Texterkennung, von Hand geprüft; Trockenmischung wie verkauft)	per 100 g (dry mix): 1800 kJ (430 Cal); Protein 4.4 g; Fat 10.7 g; Carbohydrate 79.0 g (per serving when prepared, approx. 42 g: 196 Cal)	2026-12-18
+888849000036	g	316.67	35	16.67	15	20	416.67	off_photo+manufacturer	https://images.openfoodfacts.org/images/products/088/884/900/0036/4.jpg https://www.questnutrition.com/products/chocolate-chip-cookie-dough-protein-bar	US 60 g: 190 kcal, Protein 21 g, KH 22 g inkl. 12 g Ballaststoffe und 6 g Zuckeralkohole, Fett 9 g	2026-12-27	41.67 26.67 14.33 20
+888849016723	g	350	26.67	30	21.67	11.67	350	off_photo+manufacturer	https://images.openfoodfacts.org/images/products/088/884/901/6723/5.jpg https://www.questnutrition.com/products/peanut-butter-jelly-crispy-hero-protein-bars	US 60 g: 210 kcal, Protein 16 g, KH 25 g inkl. 7 g Ballaststoffe und 5 g Erythrit, Fett 13 g	2026-12-27	26.67 21.67 21.67 35
