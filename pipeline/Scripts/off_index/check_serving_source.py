@@ -69,6 +69,7 @@ def audit(database, extracts, report, server=None, phone=None):
     if selected is not None and len(selected) != len(rows):
         raise ValueError("Exported barcodes missing from staging")
     stats = collections.Counter(indexed=len(rows), comparable=0, review=0, with_indexed_serving=0)
+    findings = []
     for path in extracts:
         with gzip.open(path, "rb") as lines:
             for line in lines:
@@ -101,7 +102,13 @@ def audit(database, extracts, report, server=None, phone=None):
                 if isinstance(check, dict):
                     stats["review"] += 1
                     stats["with_indexed_serving"] += int(serving is not None)
-                    print(json.dumps(dict(code=code, scans=scans, indexed_serving=serving, **check)), file=report)
+                    findings.append(dict(code=code, scans=scans, indexed_serving=serving, **check))
+    # A conflict with an offered portion can affect quick add. Within each group, start with popular
+    # products, then the largest difference per portion. No finding is dropped.
+    findings.sort(key=lambda f: (f["indexed_serving"] is None, -f["scans"],
+                                 -abs(f["stated_kcal"] - f["expected_kcal"]), f["code"]))
+    for finding in findings:
+        print(json.dumps(finding), file=report)
     return dict(stats, missing_from_extract=len(rows))
 
 
